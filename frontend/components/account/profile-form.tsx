@@ -71,7 +71,7 @@ export function ProfileForm({ profile, onUpdate }: ProfileFormProps) {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label>Email</Label>
-            <Input value={profile.email} disabled />
+            <Input value={profile.email ?? ''} disabled />
             <p className="text-[12px] text-muted-foreground">
               Email cannot be changed.
             </p>

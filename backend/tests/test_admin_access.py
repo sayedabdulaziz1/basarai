@@ -36,6 +36,16 @@ def test_get_current_admin_user_denies_non_operator(monkeypatch):
     assert exc.value.detail["error"]["code"] == "FORBIDDEN"
 
 
+def test_get_current_admin_user_denies_user_without_email_claim(monkeypatch):
+    monkeypatch.setattr("app.core.auth.settings.ADMIN_EMAILS", "op@example.com")
+    user = User(id="u1")
+
+    with pytest.raises(HTTPException) as exc:
+        get_current_admin_user(user=user)
+
+    assert exc.value.status_code == 403
+
+
 def test_get_current_admin_user_returns_operator(monkeypatch):
     monkeypatch.setattr("app.core.auth.settings.ADMIN_EMAILS", "op@example.com")
     user = User(id="u1", email="op@example.com")

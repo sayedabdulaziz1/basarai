@@ -125,11 +125,18 @@ def test_valid_token_returns_internal_uuid(monkeypatch, patch_jwks, private_key)
     assert not hasattr(user, "access_token") or "access_token" not in user.model_dump()
 
 
-def test_missing_email_returns_401(patch_jwks, private_key):
-    with pytest.raises(HTTPException) as exc:
-        _call(make_token(private_key, email=_MISSING))
-    assert exc.value.status_code == 401
-    assert exc.value.detail["error"]["code"] == "INVALID_TOKEN"
+def test_missing_email_is_accepted_for_default_clerk_session_token(
+    monkeypatch, patch_jwks, private_key
+):
+    _patch_profile(
+        monkeypatch,
+        FakeClient(first_select=[{"user_id": PROFILE_ID}]),
+    )
+
+    user = _call(make_token(private_key, email=_MISSING))
+
+    assert user.id == PROFILE_ID
+    assert user.email is None
 
 
 def test_wrong_issuer_returns_401(patch_jwks, private_key):

@@ -6,7 +6,7 @@ from pydantic import BaseModel, field_validator
 
 class ProfileResponse(BaseModel):
     user_id: str
-    email: str
+    email: Optional[str] = None
     full_name: Optional[str] = None
     avatar_url: Optional[str] = None
     is_admin: bool = False

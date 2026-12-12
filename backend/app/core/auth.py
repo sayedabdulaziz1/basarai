@@ -25,7 +25,10 @@ _jwks_client = PyJWKClient(
 
 class User(BaseModel):
     id: str
-    email: str
+    # Clerk's default session token contains the signed user ID, but not the
+    # user's email address. Email is therefore optional unless a custom Clerk
+    # session-token claim has been configured.
+    email: str | None = None
 
 
 def is_admin_email(email: str) -> bool:
@@ -150,19 +153,20 @@ def get_current_user(
         )
 
     sub = payload.get("sub")
-    email = payload.get("email")
-    if (
-        not isinstance(sub, str)
-        or not sub.strip()
-        or not isinstance(email, str)
-        or not email.strip()
-    ):
+    if not isinstance(sub, str) or not sub.strip():
         logger.warning("Invalid authentication token")
         raise _auth_error(
             status.HTTP_401_UNAUTHORIZED,
             "INVALID_TOKEN",
-            "Token payload missing required claims",
+            "Token payload missing required user ID",
         )
+
+    email_claim = payload.get("email")
+    email = (
+        email_claim.strip()
+        if isinstance(email_claim, str) and email_claim.strip()
+        else None
+    )
 
     try:
         user_id = resolve_profile(sub)
