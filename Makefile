@@ -1,4 +1,10 @@
+# Use Git Bash for the Bash-specific recipes when GNU Make is invoked from
+# PowerShell on Windows. Linux/macOS retain their normal /bin/bash shell.
+ifeq ($(OS),Windows_NT)
+SHELL := C:/Program Files/Git/bin/bash.exe
+else
 SHELL := /bin/bash
+endif
 
 .PHONY: build up down logs restart shell health clean dev dev-backend dev-frontend lint test
 
@@ -17,10 +23,20 @@ build:
 		-t $(IMAGE_NAME):latest .
 
 up: build
+	@set -a; source backend/.env; set +a; \
 	docker run -d \
 		--name $(CONTAINER_NAME) \
 		-p $(APP_PORT):3000 \
-		--env-file backend/.env \
+		-e SUPABASE_URL \
+		-e SUPABASE_SECRET_KEY \
+		-e CLERK_SECRET_KEY \
+		-e CLERK_ISSUER \
+		-e CLERK_AUTHORIZED_PARTIES \
+		-e STORAGE_BUCKET \
+		-e ADMIN_EMAILS \
+		-e CORS_ORIGINS \
+		-e HOST \
+		-e PORT \
 		$(IMAGE_NAME):latest
 
 down:

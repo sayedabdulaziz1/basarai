@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Check, Eye, EyeOff, ImagePlus, KeyRound, Palette } from 'lucide-react'
+import { useAuth } from '@clerk/nextjs'
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
-import { useSignIn } from '@clerk/nextjs'
+import { useSignIn } from '@clerk/nextjs/legacy'
 import { AuthShell } from '@/components/auth/auth-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -31,6 +32,7 @@ function clerkMessage(err: unknown): string {
 
 export default function LoginPage() {
   const router = useRouter()
+  const { isLoaded: isAuthLoaded, isSignedIn } = useAuth()
   const { isLoaded, signIn, setActive } = useSignIn()
   const [method, setMethod] = useState<LoginMethod>('password')
   const [email, setEmail] = useState('')
@@ -46,6 +48,12 @@ export default function LoginPage() {
       cancelFlowRef.current?.()
     }
   }, [])
+
+  useEffect(() => {
+    if (isAuthLoaded && isSignedIn) {
+      router.replace('/brands')
+    }
+  }, [isAuthLoaded, isSignedIn, router])
 
   async function handlePassword(e: React.FormEvent) {
     e.preventDefault()
