@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useClerk } from '@clerk/nextjs'
 import { EmailLinkErrorCodeStatus, isEmailLinkError } from '@clerk/nextjs/errors'
 import { AuthShell } from '@/components/auth/auth-shell'
@@ -20,6 +21,7 @@ type VerifyStatus = 'loading' | 'verified' | 'expired' | 'client_mismatch' | 'fa
 export default function VerifyEmailLinkPage() {
   const [status, setStatus] = useState<VerifyStatus>('loading')
   const { handleEmailLinkVerification, loaded } = useClerk()
+  const router = useRouter()
 
   useEffect(() => {
     if (!loaded) return
@@ -31,7 +33,11 @@ export default function VerifyEmailLinkPage() {
         await handleEmailLinkVerification({
           redirectUrlComplete: '/brands',
         })
-        if (!cancelled) setStatus('verified')
+        if (!cancelled) {
+          setStatus('verified')
+          router.replace('/brands')
+          router.refresh()
+        }
       } catch (err: unknown) {
         let next: VerifyStatus = 'failed'
         if (err instanceof Error && isEmailLinkError(err)) {
@@ -49,7 +55,7 @@ export default function VerifyEmailLinkPage() {
     return () => {
       cancelled = true
     }
-  }, [handleEmailLinkVerification, loaded])
+  }, [handleEmailLinkVerification, loaded, router])
 
   const copy = {
     loading: {
