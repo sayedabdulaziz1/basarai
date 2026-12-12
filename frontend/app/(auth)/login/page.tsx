@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Check, Eye, EyeOff, ImagePlus, KeyRound, Palette } from 'lucide-react'
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
-import { useAuth, useSignIn } from '@clerk/nextjs'
+import { useSignIn } from '@clerk/nextjs'
 import { AuthShell } from '@/components/auth/auth-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -31,7 +31,6 @@ function clerkMessage(err: unknown): string {
 
 export default function LoginPage() {
   const router = useRouter()
-  const { isLoaded: isAuthLoaded, isSignedIn } = useAuth()
   const { isLoaded, signIn, setActive } = useSignIn()
   const [method, setMethod] = useState<LoginMethod>('password')
   const [email, setEmail] = useState('')
@@ -47,17 +46,6 @@ export default function LoginPage() {
       cancelFlowRef.current?.()
     }
   }, [])
-
-  // Middleware normally keeps signed-in visitors off this page. Clerk can
-  // finish restoring a browser session after that server-side check, though.
-  // Redirect in that case rather than attempting a second sign-in, which
-  // Clerk correctly rejects with "You're already signed in."
-  useEffect(() => {
-    if (isAuthLoaded && isSignedIn) {
-      router.replace('/brands')
-      router.refresh()
-    }
-  }, [isAuthLoaded, isSignedIn, router])
 
   async function handlePassword(e: React.FormEvent) {
     e.preventDefault()
